@@ -97,6 +97,13 @@ Essa divisão permite separar as tarefas de processamento de imagens e comunica�
 
 ### Alimentação
 
+<p align="center">
+  <img src="Images/diagrama_alimentacao.png" width="750">
+  <br>
+  <em>Figura 6 – Diagrama da alimentação do rover.</em>
+  <br>
+</p>
+
 O sistema utiliza uma bateria LiPo de três células, com capacidade de 4400 mAh, tensão nominal de 11,1 V e tensão máxima de 12,6 V.
 
 Conversores DC-DC do tipo step-down são utilizados para adequar a tensão da bateria às necessidades dos componentes eletrônicos e dos atuadores.
@@ -137,6 +144,13 @@ A ground station possui uma interface web que permite:
 - Confirmar eventos de coleta e descarga.
 - Acionar a parada de emergência.
 
+<p align="center">
+  <img src="Images/groundstation.png" width="750">
+  <br>
+  <em>Figura 7 – Interface da grounds station.</em>
+  <br>
+</p>
+
 ### Transmissão de vídeo
 
 A captura de vídeo é realizada por uma câmera USB conectada ao Raspberry Pi.
@@ -166,6 +180,13 @@ A visão computacional do projeto foi dividida em duas tarefas principais: local
 ### Detecção de AprilTags
 
 As AprilTags são marcadores visuais que possuem identificadores individuais e permitem estimar sua posição e orientação em relação à câmera.
+
+<p align="center">
+  <img src="Images/apriltag.png" width="250">
+  <br>
+  <em>Figura 8 – AprilTag.</em>
+  <br>
+</p>
 
 No rover, a detecção é realizada pelo Raspberry Pi utilizando as bibliotecas OpenCV e pupil-apriltags.
 
