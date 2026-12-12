@@ -14,6 +14,13 @@ O desenvolvimento do projeto integra diferentes áreas da engenharia, incluindo 
 
 ## 2. Mecânica
 
+<p align="center">
+  <img src="Images/rover_montagem.jpeg" width="600">
+  <br>
+  <em>Figura 1 – Modelagem final do rover.</em>
+  <br>
+</p>
+
 A estrutura mecânica do rover foi desenvolvida considerando as dimensões da arena, a mobilidade do veículo e a necessidade de manipular amostras com diferentes formatos.
 
 ### Locomoção
@@ -23,9 +30,9 @@ O sistema de locomoção utiliza dois motores LEGO Mindstorms NXT, acionados ind
 Os encoders integrados aos motores possibilitam a medição da velocidade de rotação de cada roda, utilizada posteriormente pelo sistema de controle.
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/5ffdb748-d9db-4622-9335-2fd763b34ee6" width="500">
+  <img src="Images/base_rover.jpeg" width="550">
   <br>
-  <em>Figura 1 – Base da locomoção do rover.</em>
+  <em>Figura 2 – Base da locomoção do rover.</em>
   <br>
 </p>
 
@@ -34,9 +41,9 @@ Os encoders integrados aos motores possibilitam a medição da velocidade de rot
 O braço robótico foi projetado com três graus de liberdade, utilizando componentes modelados para fabricação por impressão 3D.
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/cbc5d0ec-6144-4116-bc99-f8df6a23c721" width="500">
+  <img src="Images/braco_rover.jpeg" width="550">
   <br>
-  <em>Figura 2 – Braço robótico articulado do rover, desenvolvido no SolidWorks.</em>
+  <em>Figura 3 – Braço robótico articulado do rover.</em>
   <br>
 </p>
 
@@ -56,12 +63,10 @@ Durante o desenvolvimento mecânico, foram consideradas duas ferramentas para at
 - **Caçamba bivalve:** concebida para recolher múltiplos objetos pequenos simultaneamente.
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/e8fc72f6-ffed-46ac-8fdc-8f64a8122038" width="40%">
-  <img src="https://github.com/user-attachments/assets/cbef78e5-f336-4407-963f-d0bea5f2ceed" width="44%">
+  <img src="Images/cacamba.jpeg" width="40%">
+  <img src="Images/garra.jpeg" width="44%">
   <br>
-  <em>Figuras 3 e 4 – Caçamba bivalve/Garra flexível</em>
-  <br>
-  <sub>Fonte: Acervo próprio, 2026.</sub>
+  <em>Figuras 4 e 5 – Caçamba bivalve/Garra flexível</em>
 </p>
 
 A proposta de uma estrutura modular permite a utilização de diferentes ferramentas de acordo com as características das amostras.
