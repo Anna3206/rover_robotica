@@ -1,0 +1,22 @@
+# Serviço de inicialização automática do rover.
+# Ajuste o usuário e os caminhos conforme a instalação.
+
+[Unit]
+Description=Rover - MediaMTX, camera e Flask
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=SEU_USUARIO
+WorkingDirectory=/home/SEU_USUARIO/robotique
+
+Environment=PATH=/home/SEU_USUARIO/venv/bin:/home/SEU_USUARIO/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+ExecStart=/bin/bash /home/SEU_USUARIO/robotique/iniciar_robo.sh
+
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

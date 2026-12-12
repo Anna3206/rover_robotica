@@ -1,0 +1,1888 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Ground Station</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --fundo: #120d0b;
+        --painel: #1a1411;
+        --cartao: #221a16;
+        --borda: #7a2e1a;
+        --aba: #a9411f;
+        --laranja: #f0922e;
+        --ambar: #f5b041;
+        --texto: #eadbc8;
+        --apagado: #9b8576;
+        --vermelho: #c62828;
+        --verde: #7ccf5a;
+    }
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        border-radius: 0;
+        user-select: none;
+    }
+
+    body {
+        background: var(--fundo);
+        color: var(--texto);
+        font-family: 'Rajdhani', 'Segoe UI', Roboto, sans-serif;
+        height: 100vh;
+        width: 100vw;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        padding: 10px 14px;
+        gap: 10px;
+    }
+
+    /* Cabeçalho */
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        height: 64px;
+    }
+
+    .marca {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .marte {
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        background: radial-gradient(
+            circle at 32% 30%,
+            #e8734a,
+            #a3361d 55%,
+            #4a160b 100%
+        );
+        box-shadow: 0 0 18px rgba(232, 115, 74, 0.45);
+    }
+
+    .marca h1 {
+        font-size: 40px;
+        font-weight: 700;
+        letter-spacing: 3px;
+        line-height: 0.95;
+        color: #f3ece4;
+        white-space: nowrap;
+    }
+
+    .marca span {
+        font-size: 17px;
+        color: var(--apagado);
+        letter-spacing: 1px;
+    }
+
+    .header-dir {
+        text-align: right;
+    }
+
+    .header-dir .arena {
+        font-size: 28px;
+        font-weight: 600;
+        color: #cfc5bb;
+        letter-spacing: 1px;
+    }
+
+    .indicadores {
+        display: flex;
+        gap: 20px;
+        justify-content: flex-end;
+        font-size: 15px;
+        color: var(--apagado);
+    }
+
+    .indicadores span {
+        white-space: nowrap;
+    }
+
+    .indicadores b {
+        color: var(--verde);
+        display: inline-block;
+        max-width: 170px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        vertical-align: bottom;
+    }
+
+    /* Grade principal */
+
+    .grade {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: 1.95fr 1fr 1fr;
+        grid-template-rows: 1.45fr 1fr;
+        gap: 12px;
+    }
+
+    .camera { grid-column: 1; grid-row: 1; }
+    .status { grid-column: 2; grid-row: 1; }
+    .mapa { grid-column: 3; grid-row: 1; }
+    .comandos { grid-column: 1; grid-row: 2; }
+    .telemetria { grid-column: 2 / 4; grid-row: 2; }
+
+    /* Painéis */
+
+    .painel {
+        background: var(--painel);
+        border: 2px solid var(--borda);
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .painel-topo {
+        display: flex;
+        align-items: stretch;
+        height: 34px;
+        flex-shrink: 0;
+    }
+
+    .aba {
+        background: var(--aba);
+        color: #fff4ea;
+        font-size: 19px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        padding: 0 34px 0 14px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        clip-path: polygon(
+            0 0,
+            calc(100% - 22px) 0,
+            100% 100%,
+            0 100%
+        );
+        white-space: nowrap;
+    }
+
+    .listras {
+        flex: 1;
+        background: repeating-linear-gradient(
+            115deg,
+            transparent 0 7px,
+            rgba(169, 65, 31, 0.85) 7px 11px
+        );
+        margin: 8px 6px 8px 40%;
+    }
+
+    .topo-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 12px;
+        font-size: 14px;
+        color: var(--apagado);
+        white-space: nowrap;
+    }
+
+    .topo-info b {
+        color: var(--ambar);
+    }
+
+    .corpo {
+        flex: 1;
+        min-height: 0;
+        padding: 10px;
+    }
+
+    /* Câmera */
+
+    .camera .corpo {
+        padding: 8px;
+    }
+
+    .tela {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: #0a0705;
+        border: 1px solid #3a1d12;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .tela img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .tela .sem-video {
+        position: absolute;
+        color: #5c4436;
+        font-size: 18px;
+        letter-spacing: 2px;
+    }
+
+    .canto {
+        position: absolute;
+        width: 34px;
+        height: 34px;
+        border: 2px solid var(--laranja);
+        opacity: 0.85;
+    }
+
+    .canto.se {
+        top: 12px;
+        left: 12px;
+        border-right: none;
+        border-bottom: none;
+    }
+
+    .canto.sd {
+        top: 12px;
+        right: 12px;
+        border-left: none;
+        border-bottom: none;
+    }
+
+    .canto.ie {
+        bottom: 12px;
+        left: 12px;
+        border-right: none;
+        border-top: none;
+    }
+
+    .canto.id {
+        bottom: 12px;
+        right: 12px;
+        border-left: none;
+        border-top: none;
+    }
+
+    .mira {
+        position: absolute;
+        width: 110px;
+        height: 110px;
+        border: 1px solid rgba(240, 146, 46, 0.6);
+    }
+
+    .mira::before,
+    .mira::after {
+        content: '';
+        position: absolute;
+        background: rgba(240, 146, 46, 0.8);
+    }
+
+    .mira::before {
+        left: 50%;
+        top: 30%;
+        width: 1px;
+        height: 40%;
+    }
+
+    .mira::after {
+        top: 50%;
+        left: 30%;
+        height: 1px;
+        width: 40%;
+    }
+
+    .hud {
+        position: absolute;
+        left: 24px;
+        bottom: 24px;
+        background: rgba(18, 13, 11, 0.78);
+        border-left: 3px solid var(--laranja);
+        padding: 8px 14px;
+        font-size: 15px;
+        line-height: 1.45;
+        color: #d9c8b6;
+    }
+
+    .hud b {
+        color: var(--ambar);
+        font-weight: 600;
+    }
+
+    /* Status da missão */
+
+    .cartoes {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: repeat(3, 1fr);
+        gap: 8px;
+        height: 100%;
+    }
+
+    .cartao {
+        background: var(--cartao);
+        border: 1px solid #3a2419;
+        padding: 6px 10px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-width: 0;
+    }
+
+    .cartao .rotulo {
+        font-size: 14px;
+        color: var(--apagado);
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+
+    .cartao .valor {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--laranja);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .barra {
+        height: 5px;
+        background: #3a2419;
+        margin-top: 4px;
+    }
+
+    .barra i {
+        display: block;
+        height: 100%;
+        width: 0%;
+        background: var(--laranja);
+    }
+
+    .botoes-coleta {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin-top: 2px;
+    }
+
+    .botoes-coleta button {
+        background: transparent;
+        border: 1px solid var(--laranja);
+        color: var(--laranja);
+        font: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        padding: 3px 4px;
+        cursor: pointer;
+    }
+
+    .botoes-coleta button:hover {
+        background: rgba(240, 146, 46, 0.15);
+    }
+
+    .botoes-coleta button.ok {
+        border-color: var(--verde);
+        color: var(--verde);
+    }
+
+    .cartao select {
+        background: #140d0a;
+        color: var(--laranja);
+        border: 1px solid var(--laranja);
+        font: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        padding: 2px;
+        width: 100%;
+        cursor: pointer;
+    }
+
+    /* Arena */
+
+    .mapa .corpo {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        align-items: center;
+    }
+
+    #arenaCanvas {
+        width: 100%;
+        flex: 1;
+        min-height: 0;
+        border: 1px solid #5a2816;
+        background: #7d4a2a;
+    }
+
+    .legenda {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+        font-size: 13px;
+        color: #cdbdae;
+        justify-content: center;
+    }
+
+    .legenda span {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .ponto {
+        width: 9px;
+        height: 9px;
+        display: inline-block;
+    }
+
+    .mapa .corpo > div {
+        width: 100%;
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .mapa .tela video {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    .mapa .tela .sem-video {
+        font-size: 14px;
+        text-align: center;
+        padding: 0 10px;
+    }
+
+    .troca {
+        background: transparent;
+        border: 1px solid #5a2816;
+        color: var(--apagado);
+        font: inherit;
+        font-weight: 700;
+        padding: 2px 10px;
+        cursor: pointer;
+    }
+
+    .troca.ativa {
+        border-color: var(--laranja);
+        color: var(--laranja);
+        background: rgba(240, 146, 46, 0.12);
+    }
+
+    /* Comandos */
+
+    .modo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 12px;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--apagado);
+    }
+
+    .mode-badge {
+        padding: 1px 10px;
+        border: 1px solid var(--ambar);
+        color: var(--ambar);
+        background: rgba(245, 176, 65, 0.12);
+    }
+
+    .mode-badge.auto {
+        border-color: #4fc3f7;
+        color: #4fc3f7;
+        background: rgba(79, 195, 247, 0.12);
+    }
+
+    .switch {
+        position: relative;
+        width: 48px;
+        height: 22px;
+        display: inline-block;
+    }
+
+    .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .slider {
+        position: absolute;
+        inset: 0;
+        cursor: pointer;
+        background: #3a2419;
+        border: 1px solid var(--ambar);
+        transition: .2s;
+    }
+
+    .slider::before {
+        content: '';
+        position: absolute;
+        width: 16px;
+        height: 16px;
+        left: 2px;
+        top: 2px;
+        background: var(--ambar);
+        transition: .2s;
+    }
+
+    input:checked + .slider {
+        border-color: #4fc3f7;
+    }
+
+    input:checked + .slider::before {
+        transform: translateX(26px);
+        background: #4fc3f7;
+    }
+
+    .commands-body {
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        height: 100%;
+        gap: 18px;
+        transition: opacity .2s;
+    }
+
+    .commands-body.disabled {
+        opacity: 0.3;
+        pointer-events: none;
+    }
+
+    .dpad {
+        display: grid;
+        grid-template-columns: repeat(3, 76px);
+        grid-template-rows: repeat(2, 76px);
+        gap: 8px;
+    }
+
+    .btn-cmd {
+        background: rgba(169, 65, 31, 0.18);
+        border: 2px solid var(--laranja);
+        color: var(--laranja);
+        font-family: inherit;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        transition: background .08s, transform .08s;
+    }
+
+    .btn-cmd:hover {
+        background: rgba(240, 146, 46, 0.25);
+    }
+
+    .btn-cmd:active,
+    .btn-cmd.active-key {
+        background: var(--laranja);
+        color: #1a0f09;
+        transform: scale(0.96);
+    }
+
+    .tecla {
+        font-size: 34px;
+        line-height: 1;
+    }
+
+    .legenda-tecla {
+        font-size: 12px;
+        letter-spacing: 1px;
+        margin-top: 2px;
+        opacity: 0.85;
+    }
+
+    #btn-w { grid-column: 2; grid-row: 1; }
+    #btn-a { grid-column: 1; grid-row: 2; }
+    #btn-s { grid-column: 2; grid-row: 2; }
+    #btn-d { grid-column: 3; grid-row: 2; }
+
+    .servos {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(150px, 1fr));
+        grid-auto-rows: 1fr;
+        gap: 8px;
+        height: 100%;
+        max-height: 220px;
+        flex: 1;
+        max-width: 420px;
+    }
+
+    .servos .btn-cmd {
+        flex-direction: row;
+        justify-content: space-between;
+        padding: 0 14px;
+        font-size: 18px;
+    }
+
+    .servos .seta {
+        font-size: 20px;
+    }
+
+    .servos .k {
+        font-size: 12px;
+        color: var(--apagado);
+        border: 1px solid #5a3a28;
+        padding: 0 5px;
+    }
+
+    .servos .btn-cmd.active-key .k,
+    .servos .btn-cmd:active .k {
+        color: #1a0f09;
+        border-color: #1a0f09;
+    }
+
+    /* Ajuste de velocidade */
+
+    .velocidade {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 0 10px;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--apagado);
+        white-space: nowrap;
+    }
+
+    .velocidade input {
+        width: 120px;
+        min-width: 60px;
+        flex-shrink: 1;
+        accent-color: var(--laranja);
+        cursor: pointer;
+    }
+
+    .velocidade b {
+        color: var(--laranja);
+    }
+
+    #velStatus {
+        font-size: 12px;
+    }
+
+    /* Telemetria */
+
+    .telemetria .corpo {
+        display: grid;
+        grid-template-columns: 1.3fr 0.8fr 1.2fr 150px;
+        gap: 14px;
+        align-items: stretch;
+    }
+
+    .bloco {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .bloco h3 {
+        font-size: 16px;
+        font-weight: 700;
+        color: #d9c8b6;
+        letter-spacing: 1px;
+        margin-bottom: 4px;
+    }
+
+    .bloco canvas {
+        width: 100%;
+        flex: 1;
+        min-height: 0;
+        background: #140e0b;
+        border: 1px solid #3a2419;
+    }
+
+    #imuCompass,
+    #arenaCanvas {
+        object-fit: contain;
+    }
+
+    #yaw-label {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--ambar);
+        text-align: center;
+        margin-top: 4px;
+    }
+
+    .tele-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 15px;
+    }
+
+    .tele-table td {
+        padding: 4px 6px;
+        border-bottom: 1px solid #2e2019;
+    }
+
+    .tele-table td:first-child {
+        color: var(--apagado);
+    }
+
+    .tele-table td:last-child {
+        text-align: right;
+        font-weight: 700;
+        color: var(--texto);
+    }
+
+    /* Parada de emergência */
+
+    .emergency-panel {
+        background: var(--vermelho);
+        cursor: pointer;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 1.05;
+        color: #fff;
+        letter-spacing: 1px;
+        border: 2px solid #ff5a4a;
+        padding: 20px 8px;
+    }
+
+    .emergency-panel::before,
+    .emergency-panel::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 14px;
+        background: repeating-linear-gradient(
+            115deg,
+            #1a0f09 0 9px,
+            var(--vermelho) 9px 18px
+        );
+    }
+
+    .emergency-panel::before { top: 0; }
+    .emergency-panel::after { bottom: 0; }
+    .emergency-panel:hover { background: #d93030; }
+    .emergency-panel:active { background: #8e1414; }
+
+</style>
+</head>
+
+<body>
+
+    <div class="header">
+        <div class="marca">
+            <div class="marte"></div>
+
+            <div>
+                <h1>GROUND STATION</h1>
+                <span>Interface do Operador</span>
+            </div>
+        </div>
+
+        <div class="header-dir">
+            <div class="arena">ARENA MARTE | 2 x 2 m</div>
+
+            <div class="indicadores">
+                <span>Vídeo: <b id="st-comm-top">—</b></span>
+                <span>Envio: <b id="st-relay">—</b></span>
+                <span>MQTT: <b id="st-mqtt">—</b></span>
+                <span>Arduino: <b id="st-arduino">—</b></span>
+                <span>Tempo: <b id="timer">00:00:00</b></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="grade">
+
+        <!-- Câmera do rover -->
+
+        <div class="painel camera">
+            <div class="painel-topo">
+                <div class="aba">VISÃO DA CÂMERA</div>
+                <div class="listras"></div>
+                <div class="topo-info">15 FPS | TEMPO REAL</div>
+            </div>
+
+            <div class="corpo">
+                <div class="tela">
+
+                    <span class="sem-video">
+                        AGUARDANDO VÍDEO DO RASPBERRY PI...
+                    </span>
+
+                    <img src="/video_feed"
+                         alt=""
+                         onerror="this.style.display='none'"
+                         onload="this.style.display='block'; this.previousElementSibling.style.display='none'">
+
+                    <div class="canto se"></div>
+                    <div class="canto sd"></div>
+                    <div class="canto ie"></div>
+                    <div class="canto id"></div>
+
+                    <div class="mira"></div>
+
+                    <div class="hud">
+                        <div>Tag alvo: <b id="hud-tag">Aguardando...</b></div>
+                        <div>Amostra (YOLO): <b id="hud-amostra">Nenhuma</b></div>
+                        <div>Distância: <b id="hud-dist">—</b></div>
+                        <div>Detecção enviada: <b id="hud-det">—</b></div>
+                        <div>Modo: <b id="hud-modo">Manual</b></div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Status da missão -->
+
+        <div class="painel status">
+
+            <div class="painel-topo">
+                <div class="aba">STATUS DA MISSÃO</div>
+                <div class="listras"></div>
+            </div>
+
+            <div class="corpo">
+                <div class="cartoes">
+
+                    <div class="cartao">
+                        <span class="rotulo">Modo</span>
+                        <span class="valor" id="st-modo">Manual</span>
+                    </div>
+
+                    <div class="cartao">
+                        <span class="rotulo">
+                            Coleta
+                            <b id="st-carga" style="color:var(--verde)"></b>
+                        </span>
+
+                        <div class="botoes-coleta">
+                            <button class="ok"
+                                    onclick="enviarEvento('coletado')">
+                                COLETADO
+                            </button>
+
+                            <button onclick="enviarEvento('nao_coletado')">
+                                NÃO COLETADO
+                            </button>
+
+                            <button onclick="enviarEvento('descarregado')">
+                                DESCARREGADO
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="cartao">
+                        <span class="rotulo">Bateria</span>
+                        <span class="valor" id="st-bat">—</span>
+                        <div class="barra"><i></i></div>
+                    </div>
+
+                    <div class="cartao">
+                        <span class="rotulo">Distância frontal</span>
+                        <span class="valor" id="st-dist">—</span>
+                    </div>
+
+                    <div class="cartao">
+                        <span class="rotulo">Tag alvo</span>
+                        <span class="valor" id="st-tag">Aguardando...</span>
+                    </div>
+
+                    <div class="cartao">
+                        <span class="rotulo">Estado (servidor)</span>
+
+                        <select id="estadoSel"
+                                onchange="mudarEstado(this.value)">
+
+                            <option value="IDLE">IDLE</option>
+                            <option value="BUSCA">BUSCA</option>
+                            <option value="NAVEGACAO">NAVEGACAO</option>
+                            <option value="BUSCA_ARTEFATO">BUSCA_ARTEFATO</option>
+                            <option value="ARTEFATO_ENCONTRADO">ARTEFATO_ENCONTRADO</option>
+                            <option value="COLETA">COLETA</option>
+
+                        </select>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Câmera e mapa da arena -->
+
+        <div class="painel mapa">
+
+            <div class="painel-topo">
+                <div class="aba">ARENA</div>
+
+                <div class="topo-info">
+                    <button class="troca ativa"
+                            id="troca-cam"
+                            onclick="mostrarArena('cam')">
+                        CÂMERA
+                    </button>
+
+                    <button class="troca"
+                            id="troca-mapa"
+                            onclick="mostrarArena('mapa')">
+                        MAPA ILUSTRATIVO
+                    </button>
+                </div>
+            </div>
+
+            <div class="corpo">
+
+                <div id="arena-cam">
+                    <div class="tela">
+                        <span class="sem-video" id="arena-msg">
+                            CÂMERA DA ARENA: CONECTANDO...
+                        </span>
+
+                        <video id="arenaVideo"
+                               autoplay
+                               playsinline
+                               muted>
+                        </video>
+                    </div>
+                </div>
+
+                <div id="arena-mapa" style="display:none">
+
+                    <canvas id="arenaCanvas"
+                            width="300"
+                            height="300">
+                    </canvas>
+
+                    <div class="legenda">
+                        <span>
+                            <i class="ponto" style="background:#f3ece4"></i>
+                            Rover
+                        </span>
+
+                        <span>
+                            <i class="ponto" style="background:#f5b041"></i>
+                            Trajetória
+                        </span>
+
+                        <span>
+                            <i class="ponto" style="background:#e53935"></i>
+                            Amostra
+                        </span>
+
+                        <span>
+                            <i class="ponto" style="background:#7ccf5a"></i>
+                            AprilTag
+                        </span>
+
+                        <span>
+                            <i class="ponto" style="background:#4a3326"></i>
+                            Obstáculo
+                        </span>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Controle manual -->
+
+        <div class="painel comandos">
+
+            <div class="painel-topo">
+
+                <div class="aba">COMANDOS</div>
+
+                <div class="velocidade"
+                     title="Velocidade das rodas em contagens/s">
+
+                    <span>VEL.</span>
+
+                    <input type="range"
+                           id="velSlider"
+                           min="400"
+                           max="1200"
+                           step="50"
+                           value="800"
+                           oninput="document.getElementById('velValor').innerText = this.value"
+                           onchange="enviarVelocidade(this.value)">
+
+                    <b id="velValor">800</b>
+                    <span id="velStatus"></span>
+                </div>
+
+                <div class="modo">
+                    <span>CONTROLE:</span>
+
+                    <span id="mode-badge" class="mode-badge">
+                        MANUAL
+                    </span>
+
+                    <label class="switch"
+                           title="Alternar entre Manual e Automático">
+
+                        <input type="checkbox"
+                               id="modeToggle"
+                               onchange="toggleMode()">
+
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+            </div>
+
+            <div class="corpo">
+
+                <div class="commands-body" id="commandsContainer">
+
+                    <div class="dpad">
+
+                        <button class="btn-cmd"
+                                id="btn-w"
+                                onpointerdown="comecarMovimento('w')"
+                                onpointerup="pararMovimento()"
+                                onpointerleave="pararMovimento()">
+
+                            <span class="tecla">W</span>
+                            <span class="legenda-tecla">FRENTE</span>
+                        </button>
+
+                        <button class="btn-cmd"
+                                id="btn-a"
+                                onpointerdown="comecarMovimento('a')"
+                                onpointerup="pararMovimento()"
+                                onpointerleave="pararMovimento()">
+
+                            <span class="tecla">A</span>
+                            <span class="legenda-tecla">ESQ</span>
+                        </button>
+
+                        <button class="btn-cmd"
+                                id="btn-s"
+                                onpointerdown="comecarMovimento('s')"
+                                onpointerup="pararMovimento()"
+                                onpointerleave="pararMovimento()">
+
+                            <span class="tecla">S</span>
+                            <span class="legenda-tecla">RÉ</span>
+                        </button>
+
+                        <button class="btn-cmd"
+                                id="btn-d"
+                                onpointerdown="comecarMovimento('d')"
+                                onpointerup="pararMovimento()"
+                                onpointerleave="pararMovimento()">
+
+                            <span class="tecla">D</span>
+                            <span class="legenda-tecla">DIR</span>
+                        </button>
+
+                    </div>
+
+                    <div class="servos">
+
+                        <button class="btn-cmd" id="btn-1"
+                                onclick="sendManualCmd('1')">
+                            <span>BASE ESQUERDA</span>
+                            <span class="seta">▲</span>
+                            <span class="k">1</span>
+                        </button>
+
+                        <button class="btn-cmd" id="btn-2"
+                                onclick="sendManualCmd('2')">
+                            <span>BASE DIREITA</span>
+                            <span class="seta">▼</span>
+                            <span class="k">2</span>
+                        </button>
+
+                        <button class="btn-cmd" id="btn-3"
+                                onclick="sendManualCmd('3')">
+                            <span>BRAÇO 1 BAIXO</span>
+                            <span class="seta">▲</span>
+                            <span class="k">3</span>
+                        </button>
+
+                        <button class="btn-cmd" id="btn-4"
+                                onclick="sendManualCmd('4')">
+                            <span>BRAÇO 1 CIMA</span>
+                            <span class="seta">▼</span>
+                            <span class="k">4</span>
+                        </button>
+
+                        <button class="btn-cmd" id="btn-5"
+                                onclick="sendManualCmd('5')">
+                            <span>BRAÇO 2 BAIXO</span>
+                            <span class="seta">▲</span>
+                            <span class="k">5</span>
+                        </button>
+
+                        <button class="btn-cmd" id="btn-6"
+                                onclick="sendManualCmd('6')">
+                            <span>BRAÇO 2 CIMA</span>
+                            <span class="seta">▼</span>
+                            <span class="k">6</span>
+                        </button>
+
+                        <button class="btn-cmd" id="btn-7"
+                                onclick="sendManualCmd('7')">
+                            <span>FECHAR GARRA</span>
+                            <span class="seta">▲</span>
+                            <span class="k">7</span>
+                        </button>
+
+                        <button class="btn-cmd" id="btn-8"
+                                onclick="sendManualCmd('8')">
+                            <span>ABRIR GARRA</span>
+                            <span class="seta">▼</span>
+                            <span class="k">8</span>
+                        </button>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Telemetria -->
+
+        <div class="painel telemetria">
+
+            <div class="painel-topo">
+                <div class="aba">TELEMETRIA</div>
+                <div class="listras"></div>
+                <div class="topo-info">
+                    ATUALIZAÇÃO: <b>2 Hz</b>
+                </div>
+            </div>
+
+            <div class="corpo">
+
+                <div class="bloco">
+                    <h3>VELOCIDADE DAS RODAS (ILUSTRATIVO)</h3>
+
+                    <canvas id="rpmChart"
+                            width="320"
+                            height="170">
+                    </canvas>
+                </div>
+
+                <div class="bloco">
+                    <h3>IMU (ILUSTRATIVO)</h3>
+
+                    <canvas id="imuCompass"
+                            width="170"
+                            height="170">
+                    </canvas>
+
+                    <div id="yaw-label">Yaw: —</div>
+                </div>
+
+                <div class="bloco">
+                    <table class="tele-table">
+                        <tr>
+                            <td>Encoder esq.</td>
+                            <td id="tl-enc-e">—</td>
+                        </tr>
+
+                        <tr>
+                            <td>Encoder dir.</td>
+                            <td id="tl-enc-d">—</td>
+                        </tr>
+
+                        <tr>
+                            <td>IMU (Y/P/R)</td>
+                            <td id="tl-imu">—</td>
+                        </tr>
+
+                        <tr>
+                            <td>Vel. linear</td>
+                            <td id="tl-vel">—</td>
+                        </tr>
+
+                        <tr>
+                            <td>PWM esq.</td>
+                            <td id="tl-pwm-e">—</td>
+                        </tr>
+
+                        <tr>
+                            <td>PWM dir.</td>
+                            <td id="tl-pwm-d">—</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="emergency-panel"
+                     onclick="sendEmergency()">
+                    PARADA DE<br>EMERGÊNCIA
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+<script>
+
+    let isAutoMode = false;
+
+    // Alternância entre os modos manual e automático.
+
+    async function toggleMode() {
+        const auto = document.getElementById('modeToggle').checked;
+
+        mostrarModo(auto);
+
+        await fetch('/cmd', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                tipo: 'modo',
+                comando: auto ? 'Automático' : 'Manual'
+            })
+        });
+    }
+
+    function mostrarModo(auto) {
+        isAutoMode = auto;
+
+        const modoStr = auto ? 'Automático' : 'Manual';
+
+        document.getElementById('modeToggle').checked = auto;
+
+        const badge = document.getElementById('mode-badge');
+
+        badge.innerText = modoStr.toUpperCase();
+        badge.className = auto
+            ? 'mode-badge auto'
+            : 'mode-badge';
+
+        document.getElementById('st-modo').innerText = modoStr;
+        document.getElementById('hud-modo').innerText = modoStr;
+
+        document.getElementById('commandsContainer')
+            .classList.toggle('disabled', auto);
+
+        if (auto) pararMovimento();
+    }
+
+    async function sendManualCmd(tecla) {
+        if (isAutoMode) return;
+
+        try {
+            await fetch('/cmd', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    tipo: 'manual',
+                    comando: tecla
+                })
+            });
+        } catch (e) {}
+    }
+
+    async function mudarEstado(estado) {
+        document.getElementById('estadoSel').blur();
+
+        await fetch('/cmd', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                tipo: 'estado',
+                comando: estado
+            })
+        });
+    }
+
+    async function enviarEvento(evento) {
+        try {
+            await fetch('/cmd', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    tipo: 'evento',
+                    comando: evento
+                })
+            });
+        } catch (e) {}
+    }
+
+    // Ajuste da referência de velocidade.
+
+    let velMexidaEm = 0;
+
+    async function enviarVelocidade(valor) {
+        velMexidaEm = Date.now();
+
+        document.getElementById('velSlider').blur();
+
+        const status = document.getElementById('velStatus');
+
+        try {
+            const r = await fetch('/cmd', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    tipo: 'velocidade',
+                    valor: Number(valor)
+                })
+            });
+
+            if (!r.ok) throw new Error('recusado');
+
+            status.innerText = '✓';
+            status.style.color = 'var(--verde)';
+
+        } catch (e) {
+            status.innerText = 'erro';
+            status.style.color = '#ff5555';
+        }
+
+        setTimeout(() => {
+            status.innerText = '';
+        }, 2000);
+    }
+
+    async function sendEmergency() {
+        pararMovimento();
+
+        await fetch('/cmd', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                tipo: 'emergencia',
+                comando: 'EMERGENCIA'
+            })
+        });
+    }
+
+    // Locomoção contínua e controle incremental dos servos.
+
+    const teclasMovimento = ['w', 'a', 's', 'd'];
+    const teclasServo = ['1', '2', '3', '4', '5', '6', '7', '8'];
+    const REPETIR_MS = 100;
+
+    let teclaAtual = null;
+    let repetidor = null;
+
+    function marcarTecla(k, ligado) {
+        const btn = document.getElementById(`btn-${k}`);
+
+        if (btn) {
+            btn.classList.toggle('active-key', ligado);
+        }
+    }
+
+    function comecarMovimento(k) {
+        if (isAutoMode || teclaAtual === k) return;
+
+        pararMovimento();
+
+        teclaAtual = k;
+        marcarTecla(k, true);
+
+        sendManualCmd(k.toUpperCase());
+
+        repetidor = setInterval(
+            () => sendManualCmd(k.toUpperCase()),
+            REPETIR_MS
+        );
+    }
+
+    function pararMovimento() {
+        if (repetidor) clearInterval(repetidor);
+
+        repetidor = null;
+
+        if (teclaAtual) {
+            marcarTecla(teclaAtual, false);
+        }
+
+        teclaAtual = null;
+    }
+
+    window.addEventListener('keydown', (e) => {
+        if (isAutoMode || e.target.tagName === 'SELECT') return;
+
+        const k = e.key.toLowerCase();
+
+        if (teclasMovimento.includes(k)) {
+
+            e.preventDefault();
+
+            if (!e.repeat) {
+                comecarMovimento(k);
+            }
+
+        } else if (teclasServo.includes(k)) {
+
+            marcarTecla(k, true);
+            sendManualCmd(k.toUpperCase());
+        }
+    });
+
+    window.addEventListener('keyup', (e) => {
+        const k = e.key.toLowerCase();
+
+        if (k === teclaAtual) {
+            pararMovimento();
+        }
+
+        if (teclasServo.includes(k)) {
+            marcarTecla(k, false);
+        }
+    });
+
+    // Interrompe a repetição dos comandos ao perder o foco.
+
+    window.addEventListener('blur', pararMovimento);
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) pararMovimento();
+    });
+
+    // Mapa ilustrativo da arena.
+
+    function drawArena() {
+        const cv = document.getElementById('arenaCanvas');
+        const ctx = cv.getContext('2d');
+
+        const W = cv.width;
+        const H = cv.height;
+        const s = W / 140;
+
+        ctx.fillStyle = '#7d4a2a';
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.strokeStyle = 'rgba(30, 14, 6, 0.35)';
+        ctx.lineWidth = 1;
+
+        for (let i = 1; i < 8; i++) {
+            ctx.beginPath();
+            ctx.moveTo(i * W / 8, 0);
+            ctx.lineTo(i * W / 8, H);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(0, i * H / 8);
+            ctx.lineTo(W, i * H / 8);
+            ctx.stroke();
+        }
+
+        // Área de descarga.
+
+        ctx.strokeStyle = '#7ccf5a';
+        ctx.lineWidth = 2;
+
+        ctx.strokeRect(
+            2,
+            H - 0.25 * H,
+            0.25 * W,
+            0.25 * H - 2
+        );
+
+        ctx.fillStyle = '#4a3326';
+
+        [[28, 32, 7], [102, 84, 9], [42, 108, 8]]
+            .forEach(([x, y, r]) => {
+                ctx.beginPath();
+                ctx.arc(x * s, y * s, r * s, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+        ctx.fillStyle = '#7ccf5a';
+        ctx.fillRect(98 * s, 22 * s, 11 * s, 11 * s);
+
+        ctx.fillStyle = '#e53935';
+        ctx.fillRect(98 * s, 102 * s, 10 * s, 10 * s);
+
+        ctx.strokeStyle = '#f5b041';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 5]);
+
+        ctx.beginPath();
+        ctx.moveTo(55 * s, 70 * s);
+        ctx.quadraticCurveTo(85 * s, 80 * s, 102 * s, 102 * s);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+
+        ctx.save();
+        ctx.translate(55 * s, 70 * s);
+        ctx.rotate(0.4);
+
+        ctx.fillStyle = '#1a1411';
+        ctx.fillRect(-10 * s, -8 * s, 20 * s, 16 * s);
+
+        ctx.strokeStyle = '#f3ece4';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(-10 * s, -8 * s, 20 * s, 16 * s);
+
+        ctx.restore();
+    }
+
+    // Gráficos ilustrativos, sem aquisição de dados reais.
+
+    const rpmEsq = [20, 40, 35, 50, 45, 60, 55, 48, 52, 58];
+    const rpmDir = [22, 38, 37, 48, 47, 58, 53, 50, 54, 60];
+
+    function drawTelemetryGraphs(yawAngle) {
+
+        const cv = document.getElementById('rpmChart');
+        const c = cv.getContext('2d');
+
+        const W = cv.width;
+        const H = cv.height;
+
+        c.clearRect(0, 0, W, H);
+        c.strokeStyle = '#2e2019';
+        c.lineWidth = 1;
+
+        for (let i = 1; i < 4; i++) {
+            c.beginPath();
+            c.moveTo(0, i * H / 4);
+            c.lineTo(W, i * H / 4);
+            c.stroke();
+        }
+
+        const drawLine = (data, color) => {
+            c.strokeStyle = color;
+            c.lineWidth = 2.5;
+            c.beginPath();
+
+            data.forEach((v, i) => {
+                const x = (i / (data.length - 1)) * (W - 16) + 8;
+                const y = (H - 10) - (v / 100) * (H - 20);
+
+                if (i === 0) {
+                    c.moveTo(x, y);
+                } else {
+                    c.lineTo(x, y);
+                }
+            });
+
+            c.stroke();
+        };
+
+        drawLine(rpmEsq, '#f0922e');
+        drawLine(rpmDir, '#f5d76e');
+
+        c.font = '13px Rajdhani, sans-serif';
+
+        c.fillStyle = '#f0922e';
+        c.fillText('— esq', W - 92, 16);
+
+        c.fillStyle = '#f5d76e';
+        c.fillText('— dir', W - 46, 16);
+
+        const icv = document.getElementById('imuCompass');
+        const ic = icv.getContext('2d');
+
+        const cx = icv.width / 2;
+        const cy = icv.height / 2;
+        const r = Math.min(cx, cy) - 18;
+
+        ic.clearRect(0, 0, icv.width, icv.height);
+
+        ic.strokeStyle = '#a9411f';
+        ic.lineWidth = 2;
+
+        ic.beginPath();
+        ic.arc(cx, cy, r, 0, Math.PI * 2);
+        ic.stroke();
+
+        ic.beginPath();
+        ic.arc(cx, cy, r * 0.55, 0, Math.PI * 2);
+        ic.stroke();
+
+        ic.fillStyle = '#d9c8b6';
+        ic.font = 'bold 13px Rajdhani, sans-serif';
+        ic.textAlign = 'center';
+        ic.textBaseline = 'middle';
+
+        ic.fillText('N', cx, cy - r - 9);
+        ic.fillText('S', cx, cy + r + 9);
+        ic.fillText('W', cx - r - 9, cy);
+        ic.fillText('E', cx + r + 9, cy);
+
+        ic.save();
+        ic.translate(cx, cy);
+        ic.rotate(yawAngle * Math.PI / 180);
+
+        ic.fillStyle = '#e53935';
+        ic.beginPath();
+        ic.moveTo(0, -r + 6);
+        ic.lineTo(7, 0);
+        ic.lineTo(-7, 0);
+        ic.closePath();
+        ic.fill();
+
+        ic.fillStyle = '#d9c8b6';
+        ic.beginPath();
+        ic.moveTo(0, r - 6);
+        ic.lineTo(7, 0);
+        ic.lineTo(-7, 0);
+        ic.closePath();
+        ic.fill();
+
+        ic.restore();
+
+        document.getElementById('yaw-label').innerText =
+            `Yaw: ${yawAngle}°`;
+    }
+
+    drawArena();
+    drawTelemetryGraphs(12);
+
+    // Recepção da câmera da arena via WHEP.
+
+    function mostrarArena(qual) {
+        document.getElementById('arena-cam').style.display =
+            qual === 'cam' ? 'flex' : 'none';
+
+        document.getElementById('arena-mapa').style.display =
+            qual === 'mapa' ? 'flex' : 'none';
+
+        document.getElementById('troca-cam')
+            .classList.toggle('ativa', qual === 'cam');
+
+        document.getElementById('troca-mapa')
+            .classList.toggle('ativa', qual === 'mapa');
+
+        if (qual === 'mapa') drawArena();
+    }
+
+    let arenaPc = null;
+
+    function arenaMsg(texto) {
+        const m = document.getElementById('arena-msg');
+
+        m.innerText = texto;
+        m.style.display = texto ? 'block' : 'none';
+    }
+
+    function arenaDeNovo(texto) {
+        arenaMsg(texto + ' (tentando de novo em 3 s)');
+
+        if (arenaPc) {
+            arenaPc.close();
+            arenaPc = null;
+        }
+
+        setTimeout(conectarArena, 3000);
+    }
+
+    async function conectarArena() {
+        let cfg;
+
+        try {
+            cfg = await (await fetch('/config')).json();
+
+        } catch (e) {
+            return arenaDeNovo('GROUND STATION SEM RESPOSTA');
+        }
+
+        if (!cfg.servidor) {
+            return arenaMsg(
+                'CÂMERA DA ARENA: PREENCHA "servidor" NO config.json'
+            );
+        }
+
+        arenaMsg('CÂMERA DA ARENA: CONECTANDO...');
+
+        const pc = new RTCPeerConnection();
+        arenaPc = pc;
+
+        pc.addTransceiver('video', {
+            direction: 'recvonly'
+        });
+
+        pc.ontrack = e => {
+            document.getElementById('arenaVideo').srcObject =
+                e.streams[0] || new MediaStream([e.track]);
+        };
+
+        pc.onconnectionstatechange = () => {
+            if (pc !== arenaPc) return;
+
+            if (pc.connectionState === 'connected') {
+                arenaMsg('');
+            }
+
+            if (['failed', 'disconnected', 'closed']
+                .includes(pc.connectionState)) {
+
+                arenaDeNovo('CÂMERA DA ARENA: CONEXÃO CAIU');
+            }
+        };
+
+        try {
+            await pc.setLocalDescription(await pc.createOffer());
+
+            await new Promise(ok => {
+
+                if (pc.iceGatheringState === 'complete') {
+                    return ok();
+                }
+
+                const t = setTimeout(ok, 2000);
+
+                pc.addEventListener('icegatheringstatechange', () => {
+                    if (pc.iceGatheringState === 'complete') {
+                        clearTimeout(t);
+                        ok();
+                    }
+                });
+            });
+
+            const r = await fetch(
+                `http://${cfg.servidor}:8889/arena/whep`,
+                {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/sdp'},
+                    body: pc.localDescription.sdp
+                }
+            );
+
+            if (!r.ok) {
+                return arenaDeNovo(
+                    'CÂMERA DA ARENA: SERVIDOR RESPONDEU ' + r.status
+                );
+            }
+
+            await pc.setRemoteDescription({
+                type: 'answer',
+                sdp: await r.text()
+            });
+
+        } catch (e) {
+            arenaDeNovo('CÂMERA DA ARENA: SERVIDOR INACESSÍVEL');
+        }
+    }
+
+    conectarArena();
+
+    // Cronômetro da sessão.
+
+    const inicio = Date.now();
+
+    setInterval(() => {
+
+        const t = Math.floor((Date.now() - inicio) / 1000);
+        const p = n => String(n).padStart(2, '0');
+
+        document.getElementById('timer').innerText =
+            `${p(Math.floor(t / 3600))}:` +
+            `${p(Math.floor(t / 60) % 60)}:` +
+            `${p(t % 60)}`;
+
+    }, 1000);
+
+    // Atualização do painel a cada 500 ms.
+
+    setInterval(async () => {
+
+        try {
+            const res = await fetch('/telemetry');
+            const d = await res.json();
+
+            document.getElementById('hud-amostra').innerText =
+                d.amostra_detectada;
+
+            if ((d.modo === 'Automático') !== isAutoMode) {
+                mostrarModo(d.modo === 'Automático');
+            }
+
+            document.getElementById('st-carga').innerText =
+                d.com_artefato ? '(com artefato)' : '';
+
+            document.getElementById('st-comm-top').innerText =
+                d.comunicacao;
+
+            document.getElementById('st-tag').innerText =
+                d.tag_alvo;
+
+            document.getElementById('hud-tag').innerText =
+                d.tag_alvo;
+
+            document.getElementById('st-relay').innerText =
+                d.relay;
+
+            document.getElementById('st-mqtt').innerText =
+                d.mqtt;
+
+            document.getElementById('st-arduino').innerText =
+                d.arduino;
+
+            document.getElementById('hud-det').innerText =
+                d.deteccao_publicada;
+
+            document.getElementById('st-bat').innerText =
+                d.bateria;
+
+            document.getElementById('st-dist').innerText =
+                d.distancia_frontal;
+
+            document.getElementById('hud-dist').innerText =
+                d.distancia_frontal;
+
+            document.getElementById('tl-enc-e').innerText =
+                d.encoder_esq;
+
+            document.getElementById('tl-enc-d').innerText =
+                d.encoder_dir;
+
+            document.getElementById('tl-vel').innerText =
+                d.vel_linear;
+
+            document.getElementById('tl-pwm-e').innerText =
+                d.pwm_esq;
+
+            document.getElementById('tl-pwm-d').innerText =
+                d.pwm_dir;
+
+            const vel = document.getElementById('velSlider');
+
+            if (
+                d.velocidade != null &&
+                document.activeElement !== vel &&
+                Date.now() - velMexidaEm > 2000 &&
+                Number(vel.value) !== d.velocidade
+            ) {
+                vel.value = d.velocidade;
+
+                document.getElementById('velValor').innerText =
+                    d.velocidade;
+            }
+
+            const sel = document.getElementById('estadoSel');
+
+            if (
+                document.activeElement !== sel &&
+                sel.value !== d.estado
+            ) {
+                sel.value = d.estado;
+            }
+
+        } catch (e) {}
+
+    }, 500);
+
+</script>
+
+</body>
+</html>
