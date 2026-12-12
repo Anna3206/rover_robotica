@@ -15,7 +15,7 @@ O desenvolvimento do projeto integra diferentes áreas da engenharia, incluindo 
 ## 2. Mecânica
 
 <p align="center">
-  <img src="Images/rover_montagem.jpeg">
+  <img src="Images/rover_montagem.jpeg" width="600">
   <br>
   <em>Figura 1 – Modelagem final do rover.</em>
   <br>
@@ -30,7 +30,7 @@ O sistema de locomoção utiliza dois motores LEGO Mindstorms NXT, acionados ind
 Os encoders integrados aos motores possibilitam a medição da velocidade de rotação de cada roda, utilizada posteriormente pelo sistema de controle.
 
 <p align="center">
-  <img src="Images/base_rover.jpeg" width="500">
+  <img src="Images/base_rover.jpeg" width="550">
   <br>
   <em>Figura 2 – Base da locomoção do rover.</em>
   <br>
@@ -41,9 +41,9 @@ Os encoders integrados aos motores possibilitam a medição da velocidade de rot
 O braço robótico foi projetado com três graus de liberdade, utilizando componentes modelados para fabricação por impressão 3D.
 
 <p align="center">
-  <img src="Images/braco_rover.jpeg" width="500">
+  <img src="Images/braco_rover.jpeg" width="550">
   <br>
-  <em>Figura 3 – Braço robótico articulado do rover, desenvolvido no SolidWorks.</em>
+  <em>Figura 3 – Braço robótico articulado do rover.</em>
   <br>
 </p>
 
@@ -67,8 +67,6 @@ Durante o desenvolvimento mecânico, foram consideradas duas ferramentas para at
   <img src="Images/garra.jpeg" width="44%">
   <br>
   <em>Figuras 4 e 5 – Caçamba bivalve/Garra flexível</em>
-  <br>
-  <sub>Fonte: Acervo próprio, 2026.</sub>
 </p>
 
 A proposta de uma estrutura modular permite a utilização de diferentes ferramentas de acordo com as características das amostras.
