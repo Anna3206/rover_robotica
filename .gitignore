@@ -1,0 +1,28 @@
+# Configurações e credenciais
+config.json
+.env
+.env.*
+
+# Cache do Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Ambientes virtuais
+venv/
+.venv/
+
+# Logs
+logs/
+*.log
+
+# Arquivos temporários
+*.tmp
+*.bak
+
+# Configurações locais do VS Code
+.vscode/
+
+# Arquivos do sistema
+.DS_Store
+Thumbs.db
