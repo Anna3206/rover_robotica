@@ -223,6 +223,13 @@ A identificação é confirmada quando uma mesma classe é reconhecida acima de 
 
 Após a confirmação, o sistema publica a detecção, interrompe a etapa de busca e altera o estado da missão para `ARTEFATO_ENCONTRADO`.
 
+<p align="center">
+  <img src="Images/artefatos.jpeg" width="550">
+  <br>
+  <em>Figura 9 – Artefatos.</em>
+  <br>
+</p>
+
 ## 6. Controle
 
 O controle do rover foi dividido em três partes: controle de velocidade dos motores, posicionamento dos servomotores e navegação autônoma.
