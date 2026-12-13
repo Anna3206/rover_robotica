@@ -211,6 +211,13 @@ Esses parâmetros são utilizados na correção das imagens e na estimativa da p
 
 ### Reconhecimento de amostras com YOLO
 
+<p align="center">
+  <img src="Images/artefatos.jpeg" width=700">
+  <br>
+  <em>Figura 9 – Artefatos da missão.</em>
+  <br>
+</p>
+
 A identificação dos artefatos é realizada por um modelo YOLO (You Only Look Once), utilizando a biblioteca Ultralytics.
 
 O treinamento foi direcionado ao reconhecimento das diferentes geometrias das amostras, considerando imagens em variadas condições de iluminação, distância, orientação e cor.
@@ -283,6 +290,17 @@ O funcionamento do rover é organizado por uma máquina de estados.
 | `COLETA` | Manipulação da amostra pelo operador |
 
 O Raspberry Pi mantém o estado da missão, enquanto a ground station acompanha suas alterações e transmite as informações ao servidor da competição.
+
+### Montagem final
+
+Ao final, o rover conseguiu concluir a missão, capturando 3 das 5 amostras da arena. A sua navegação até elas foi autônoma e a coleta/descarga foi manual. Segue abaixo uma foto da montagem final:
+
+<p align="center">
+  <img src="Images/rover_final.jpeg" width=700">
+  <br>
+  <em>Figura 10 – Montagem final do rover.</em>
+  <br>
+</p>
 
 ## 7. Códigos
 
